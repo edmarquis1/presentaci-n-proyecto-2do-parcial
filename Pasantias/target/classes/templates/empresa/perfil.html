@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil Empresa - Sistema de Pasantías</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header h2 {
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #48bb78;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #48bb78;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin-right: 1rem;
+        }
+
+        .btn:hover {
+            background: #38a169;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #48bb78;
+            color: #48bb78;
+        }
+
+        .btn-outline:hover {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ed8936;
+        }
+
+        .btn-warning:hover {
+            background: #dd771c;
+        }
+
+        .verificacion-info {
+            background: #f0fff4;
+            border: 1px solid #9ae6b4;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .verificacion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .verificacion-status {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .status-verificada {
+            background: #c6f6d5;
+            color: #2d784d;
+        }
+
+        .status-pendiente {
+            background: #fefcbf;
+            color: #744210;
+        }
+
+        .status-rechazada {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .info-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .info-value {
+            color: #718096;
+        }
+
+        .help-text {
+            font-size: 0.875rem;
+            color: #718096;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="logo">SistemaPasantías</div>
+    <div>
+        <a href="/empresa/dashboard" class="btn btn-outline">← Volver al Dashboard</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1>👤 Perfil de Empresa</h1>
+        <p>Gestiona la información de tu empresa en la plataforma</p>
+    </div>
+
+    <!-- Información de Verificación -->
+    <div th:if="${verificacion != null}" class="card">
+        <div class="verificacion-info">
+            <div class="verificacion-header">
+                <h2 style="color: #2d784d; margin: 0;">✅ Estado de Verificación</h2>
+                <div th:if="${verificacion.estado.name() == 'VERIFICADA'}"
+                     class="verificacion-status status-verificada">
+                </div>
+                <div th:if="${verificacion.estado.name() == 'PENDIENTE'}"
+                     class="verificacion-status status-pendiente">
+                </div>
+                <div th:if="${verificacion.estado.name() == 'RECHAZADA'}"
+                     class="verificacion-status status-rechazada">
+                </div>
+                        Estado
+                    </span>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">RUC:</div>
+                    <div class="info-value" th:text="${verificacion.ruc}">12345678901</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Razón Social:</div>
+                    <div class="info-value" th:text="${verificacion.razonSocial}">Empresa Ejemplo S.A.C.</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Representante Legal:</div>
+                    <div class="info-value" th:text="${verificacion.representanteLegal}">Juan Pérez</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Fecha de Solicitud:</div>
+                    <div class="info-value" th:text="${#temporals.format(verificacion.fechaSolicitud, 'dd/MM/yyyy')}">01/01/2024</div>
+                </div>
+            </div>
+
+            <div th:if="${verificacion.comentariosVerificador}" style="margin-top: 1rem;">
+                <div class="info-label">Comentarios del Verificador:</div>
+                <div class="info-value" th:text="${verificacion.comentariosVerificador}"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Solicitar Verificación -->
+    <div th:if="${verificacion == null}" class="card">
+        <div class="card-header">
+            <h2>⚠️ Verificación de Empresa</h2>
+            <p style="color: #718096;">Tu empresa no está verificada. La verificación aumenta la credibilidad ante los estudiantes.</p>
+        </div>
+        <a href="/empresa/solicitar-verificacion" class="btn btn-warning">Solicitar Verificación</a>
+    </div>
+
+    <!-- Información de la Empresa -->
+    <div class="card">
+        <div class="card-header">
+            <h2>📋 Información Básica</h2>
+            <p style="color: #718096;">Información actual de tu empresa en el sistema</p>
+        </div>
+
+        <form th:action="@{/empresa/actualizar-perfil}" method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nombre">Nombre de la Empresa</label>
+                    <input type="text" id="nombre" th:value="${empresa.nombre}" readonly style="background: #f7fafc;">
+                    <div class="help-text">Este campo no puede ser modificado</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email de Contacto</label>
+                    <input type="email" id="email" th:value="${empresa.email}" readonly style="background: #f7fafc;">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="descripcion">Descripción de la Empresa</label>
+                <textarea id="descripcion" rows="4" placeholder="Describe tu empresa, misión, visión y valores..."></textarea>
+                <div class="help-text">Esta información será visible para los estudiantes</div>
+            </div>
+
+            <div class="form-group">
+                <label for="sitioWeb">Sitio Web</label>
+                <input type="url" id="sitioWeb" placeholder="https://www.tuempresa.com">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="telefono">Teléfono de Contacto</label>
+                    <input type="tel" id="telefono" placeholder="+51 123 456 789">
+                </div>
+
+                <div class="form-group">
+                    <label for="sector">Sector Industrial</label>
+                    <input type="text" id="sector" placeholder="Ej: Tecnología, Retail, Servicios">
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0;">
+                <button type="submit" class="btn">Guardar Cambios</button>
+                <a href="/empresa/dashboard" class="btn btn-outline">Cancelar</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Configuración de Cuenta -->
+    <div class="card">
+        <div class="card-header">
+            <h2>⚙️ Configuración de Cuenta</h2>
+        </div>
+
+        <div class="form-group">
+            <label>Preferencias de Notificaciones</label>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                    <input type="checkbox" checked>
+                    <span>Notificarme cuando reciba nuevas aplicaciones</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                    <input type="checkbox" checked>
+                    <span>Recordatorios de pasantías por expirar</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                    <input type="checkbox">
+                    <span>Boletín mensual de novedades</span>
+                </label>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <button class="btn btn-outline">Cambiar Contraseña</button>
+            <button class="btn btn-outline" style="border-color: #f56565; color: #f56565;">Desactivar Cuenta</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>

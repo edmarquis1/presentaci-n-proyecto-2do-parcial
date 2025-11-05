@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Pasantías - Sistema de Pasantías</title>
+    <style>
+        /* Tus estilos CSS se mantienen igual */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            color: #4a5568;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #48bb78;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 0.875rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #48bb78;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #38a169;
+        }
+
+        .btn-success {
+            background: #48bb78;
+        }
+
+        .btn-info {
+            background: #4299e1;
+        }
+
+        .btn-warning {
+            background: #ed8936;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #48bb78;
+            color: #48bb78;
+        }
+
+        .btn-outline:hover {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.875rem;
+        }
+
+        .pasantia-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .pasantia-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .pasantia-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .pasantia-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+
+        .pasantia-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #718096;
+            font-size: 0.875rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #c6f6d5;
+            color: #2d784d;
+        }
+
+        .badge-warning {
+            background: #fefcbf;
+            color: #744210;
+        }
+
+        .badge-danger {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .badge-info {
+            background: #bee3f8;
+            color: #2c5aa0;
+        }
+
+        .pasantia-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .empty-state h3 {
+            color: #4a5568;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            color: #718096;
+            margin-bottom: 1.5rem;
+        }
+
+        .filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="logo">SistemaPasantías</div>
+    <div>
+        <a href="/empresa/dashboard" class="btn btn-outline">← Volver al Dashboard</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1>💼 Mis Pasantías Publicadas</h1>
+    </div>
+
+    <!-- Estadísticas Rápidas -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number" th:text="${pasantias != null ? pasantias.size() : 0}">0</div>
+            <div class="stat-label">Total</div>
+        </div>
+        <div class="stat-card">
+            <!-- CORREGIDO: Usar selección Thymeleaf -->
+            <div class="stat-number" th:text="${pasantias != null ? #lists.size(pasantias.?[estado.name() == 'ABIERTA']) : 0}">0</div>
+            <div class="stat-label">Abiertas</div>
+        </div>
+        <div class="stat-card">
+            <!-- CORREGIDO: Usar selección Thymeleaf -->
+            <div class="stat-number" th:text="${pasantias != null ? #lists.size(pasantias.?[estado.name() == 'CERRADA']) : 0}">0</div>
+            <div class="stat-label">Cerradas</div>
+        </div>
+        <div class="stat-card">
+            <!-- CORREGIDO: Usar selección Thymeleaf -->
+            <div class="stat-number" th:text="${pasantias != null ? #lists.size(pasantias.?[estado.name() == 'BORRADOR']) : 0}">0</div>
+            <div class="stat-label">Borradores</div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filters">
+        <div class="filter-group">
+            <label><strong>Filtrar por estado:</strong></label>
+            <select class="filter-select" onchange="filterPasantias(this.value)">
+                <option value="all">Todas las pasantías</option>
+                <option value="ABIERTA">Abiertas</option>
+                <option value="CERRADA">Cerradas</option>
+                <option value="BORRADOR">Borradores</option>
+                <option value="PAUSADA">Pausadas</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Lista de Pasantías -->
+    <div th:if="${pasantias != null and pasantias.size() > 0}">
+        <div th:each="pasantia : ${pasantias}" class="pasantia-card" th:attr="data-estado=${pasantia.estado.name()}">
+            <div class="pasantia-header">
+                <div style="flex: 1;">
+                    <div class="pasantia-title" th:text="${pasantia.titulo}"></div>
+                    <div class="pasantia-meta">
+                        <div class="meta-item">
+                            <i>📍</i>
+                            <span th:text="${pasantia.ubicacion}"></span>
+                        </div>
+                        <div class="meta-item">
+                            <i>💼</i>
+                            <span th:text="${pasantia.modalidad}"></span>
+                        </div>
+                        <div class="meta-item">
+                            <i>⏱️</i>
+                            <span th:text="${pasantia.duracion}"></span>
+                        </div>
+                        <div class="meta-item">
+                            <i>👥</i>
+                            <span th:text="${pasantia.vacantes} + ' vacante(s)'"></span>
+                        </div>
+                        <div class="meta-item">
+                            <i>💰</i>
+                            <span th:text="${pasantia.esRemunerado} ? 'Remunerada' : 'No remunerada'"></span>
+                        </div>
+                    </div>
+                </div>
+                <!-- BADGE CORREGIDO (versión simple) -->
+                <span th:if="${pasantia.estado.name() == 'ABIERTA'}"
+                      class="badge badge-success"
+                      th:text="${pasantia.estado.name()}"></span>
+                <span th:if="${pasantia.estado.name() == 'CERRADA'}"
+                      class="badge badge-danger"
+                      th:text="${pasantia.estado.name()}"></span>
+                <span th:if="${pasantia.estado.name() == 'BORRADOR'}"
+                      class="badge badge-warning"
+                      th:text="${pasantia.estado.name()}"></span>
+                <span th:if="${pasantia.estado.name() == 'PAUSADA'}"
+                      class="badge badge-info"
+                      th:text="${pasantia.estado.name()}"></span>
+            </div>
+
+            <!-- CORREGIDO: Descripción con substring seguro -->
+            <p style="color: #718096; margin-bottom: 1rem; line-height: 1.5;"
+               th:with="desc=${pasantia.descripcion != null ? pasantia.descripcion : ''}"
+               th:text="${#strings.length(desc) > 200} ?
+                           ${#strings.substring(desc, 0, 200) + '...'} :
+                           ${desc}"></p>
+
+            <div class="pasantia-actions">
+                <a th:href="@{/empresa/aplicaciones/{id}(id=${pasantia.id})}"
+                   class="btn btn-info btn-sm">📋 Ver Aplicaciones</a>
+                <a th:href="@{/empresa/editar-pasantia/{id}(id=${pasantia.id})}"
+                   class="btn btn-outline btn-sm">✏️ Editar</a>
+
+                <!-- Botones como formularios POST para evitar el # -->
+                <form th:if="${pasantia.estado.name() == 'ABIERTA'}"
+                      th:action="@{/empresa/pasantia/{id}/pausar(id=${pasantia.id})}"
+                      method="post" style="display: inline;">
+                    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <button type="submit" class="btn btn-warning btn-sm">⏸️ Pausar</button>
+                </form>
+
+                <form th:if="${pasantia.estado.name() == 'PAUSADA' or pasantia.estado.name() == 'BORRADOR'}"
+                      th:action="@{/empresa/pasantia/{id}/publicar(id=${pasantia.id})}"
+                      method="post" style="display: inline;">
+                    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <button type="submit" class="btn btn-success btn-sm">▶️ Publicar</button>
+                </form>
+
+                <form th:if="${pasantia.estado.name() == 'ABIERTA' or pasantia.estado.name() == 'PAUSADA'}"
+                      th:action="@{/empresa/pasantia/{id}/cerrar(id=${pasantia.id})}"
+                      method="post" style="display: inline;">
+                    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <button type="submit" class="btn btn-danger btn-sm">🔒 Cerrar</button>
+                </form>
+            </div>
+
+    <!-- Estado vacío -->
+    <div th:if="${pasantias == null or pasantias.size() == 0}" class="empty-state">
+        <h3>📭 No has publicado ninguna pasantía</h3>
+        <p>Comienza a atraer talento estudiantil publicando tu primera oferta de pasantía.</p>
+        <a href="/empresa/publicar-pasantia" class="btn btn-success">Publicar Mi Primera Pasantía</a>
+    </div>
+</div>
+
+<script>
+    function filterPasantias(estado) {
+        const pasantias = document.querySelectorAll('.pasantia-card');
+
+        pasantias.forEach(pasantia => {
+            if (estado === 'all' || pasantia.getAttribute('data-estado') === estado) {
+                pasantia.style.display = 'block';
+            } else {
+                pasantia.style.display = 'none';
+            }
+        });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Documentos - Sistema de Pasantías</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4a5568;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .user-info {
+            background: #edf2f7;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            color: #4a5568;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+        }
+
+        .btn-success {
+            background: #48bb78;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .btn-danger {
+            background: #f56565;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.875rem;
+        }
+
+        .upload-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .upload-section h2 {
+            color: #4a5568;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-group input {
+            width: auto;
+        }
+
+        .documentos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .documento-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border-left: 4px solid #48bb78;
+        }
+
+        .documento-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .documento-card.principal {
+            border-left-color: #667eea;
+            background: #f0fff4;
+        }
+
+        .documento-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .documento-info h3 {
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .documento-meta {
+            color: #718096;
+            font-size: 0.875rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-primary {
+            background: #bee3f8;
+            color: #2c5aa0;
+        }
+
+        .badge-success {
+            background: #c6f6d5;
+            color: #2d784d;
+        }
+
+        .documento-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            grid-column: 1 / -1;
+        }
+
+        .empty-state h3 {
+            color: #4a5568;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            color: #718096;
+            margin-bottom: 1.5rem;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-label {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: #edf2f7;
+            border: 2px dashed #cbd5e0;
+            border-radius: 5px;
+            color: #718096;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            width: 100%;
+        }
+
+        .file-input-label:hover {
+            background: #e2e8f0;
+            border-color: #a0aec0;
+        }
+
+        .help-text {
+            font-size: 0.875rem;
+            color: #718096;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="logo">SistemaPasantías</div>
+    <div class="nav-links">
+        <span class="user-info" th:text="'Estudiante: ' + ${usuario.nombreCompleto}"></span>
+        <a href="/estudiante/dashboard">Dashboard</a>
+        <a href="/estudiante/buscar-pasantias">Buscar Pasantías</a>
+        <a href="/estudiante/mis-aplicaciones">Mis Aplicaciones</a>
+        <a href="/estudiante/mis-documentos">Mis Documentos</a>
+        <a th:href="@{/logout}">Cerrar Sesión</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1>📁 Mis Documentos</h1>
+        <a href="/estudiante/dashboard" class="btn btn-outline">← Volver al Dashboard</a>
+    </div>
+
+    <!-- Sección de Subida -->
+    <div class="upload-section">
+        <h2>⬆️ Subir Nuevo Documento</h2>
+        <form th:action="@{/estudiante/subir-documento}" method="post" enctype="multipart/form-data">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tipoDocumento">Tipo de Documento <span style="color: #e53e3e;">*</span></label>
+                    <select id="tipoDocumento" name="tipoDocumento" required>
+                        <option value="">Seleccionar tipo</option>
+                        <option value="CV">Currículum Vitae (CV)</option>
+                        <option value="CARTA_MOTIVACION">Carta de Motivación</option>
+                        <option value="CERTIFICADOS">Certificados Académicos</option>
+                        <option value="PORTFOLIO">Portafolio</option>
+                        <option value="RECOMENDACION">Cartas de Recomendación</option>
+                        <option value="OTROS">Otros Documentos</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="archivo">Archivo <span style="color: #e53e3e;">*</span></label>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="archivo" name="archivo" accept=".pdf,.doc,.docx,.jpg,.png" required
+                               onchange="document.getElementById('fileName').textContent = this.files[0]?.name || 'Seleccionar archivo'">
+                        <div class="file-input-label" id="fileName">📎 Seleccionar archivo</div>
+                    </div>
+                    <div class="help-text">Formatos aceptados: PDF, DOC, DOCX, JPG, PNG (Máx. 10MB)</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="esPrincipal" name="esPrincipal">
+                    <label for="esPrincipal">📌 Marcar como documento principal para aplicaciones</label>
+                </div>
+                <div class="help-text">Tu documento principal se enviará automáticamente cuando apliques a pasantías</div>
+            </div>
+
+            <button type="submit" class="btn btn-success">📤 Subir Documento</button>
+        </form>
+    </div>
+
+    <!-- Lista de Documentos -->
+    <div class="documentos-grid">
+        <div th:each="documento : ${documentos}"
+             th:classappend="${documento.esPrincipal} ? 'documento-card principal' : 'documento-card'">
+            <div class="documento-header">
+                <div class="documento-info">
+                    <h3 th:text="${documento.nombreArchivo}">nombre_documento.pdf</h3>
+                    <div class="documento-meta">
+                        <span th:text="${documento.tipoDocumento}">CV</span> •
+                        <span th:text="${#numbers.formatInteger(documento.tamaño/1024, 1)} + ' KB'">150 KB</span> •
+                        <span th:text="${#temporals.format(documento.fechaSubida, 'dd/MM/yyyy')}">01/01/2024</span>
+                    </div>
+                </div>
+                <span th:if="${documento.esPrincipal}" class="badge badge-success">Principal</span>
+                <span th:if="${!documento.esPrincipal}" class="badge badge-primary" th:text="${documento.tipoDocumento}"></span>
+            </div>
+
+            <div class="documento-actions">
+                <button class="btn btn-outline btn-sm">📥 Descargar</button>
+                <button th:if="${!documento.esPrincipal}" class="btn btn-outline btn-sm">📌 Hacer Principal</button>
+                <button class="btn btn-danger btn-sm">🗑️ Eliminar</button>
+            </div>
+        </div>
+
+        <!-- Estado vacío -->
+        <div th:if="${documentos == null or documentos.size() == 0}" class="empty-state">
+            <h3>📭 No tienes documentos subidos</h3>
+            <p>Sube tu CV y otros documentos importantes para aplicar a pasantías.</p>
+            <p style="font-size: 0.875rem; color: #a0aec0; margin-bottom: 1.5rem;">
+                Los documentos te ayudarán a destacar entre otros candidatos.
+            </p>
+        </div>
+    </div>
+
+    <!-- Información importante -->
+    <div style="background: #f0fff4; padding: 1.5rem; border-radius: 10px; margin-top: 2rem;">
+        <h3 style="color: #2d784d; margin-bottom: 1rem;">💡 Recomendaciones</h3>
+        <ul style="color: #718096; line-height: 1.6;">
+            <li>Mantén tu CV actualizado con tus últimas experiencias y habilidades</li>
+            <li>Prepara cartas de motivación específicas para cada tipo de pasantía</li>
+            <li>Incluye certificados que respalden tus conocimientos</li>
+            <li>Tu documento principal se enviará automáticamente en las aplicaciones</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    function updateFileName(input) {
+        const fileName = input.files[0]?.name || 'Seleccionar archivo';
+        document.getElementById('fileName').textContent = fileName;
+    }
+</script>
+</body>
+</html>

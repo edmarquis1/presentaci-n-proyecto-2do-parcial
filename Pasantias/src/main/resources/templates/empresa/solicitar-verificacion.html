@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitar Verificación - Sistema de Pasantías</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            margin-bottom: 2rem;
+        }
+
+        .card-header h1 {
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-header p {
+            color: #718096;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #48bb78;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #48bb78;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin-right: 1rem;
+        }
+
+        .btn:hover {
+            background: #38a169;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #48bb78;
+            color: #48bb78;
+        }
+
+        .btn-outline:hover {
+            background: #48bb78;
+            color: white;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            color: #2c5aa0;
+            border: 1px solid #90cdf4;
+        }
+
+        .required {
+            color: #e53e3e;
+        }
+
+        .help-text {
+            font-size: 0.875rem;
+            color: #718096;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="logo">SistemaPasantías</div>
+    <div>
+        <a href="/empresa/dashboard" class="btn btn-outline">← Volver al Dashboard</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h1>✅ Solicitar Verificación de Empresa</h1>
+            <p>Completa la información requerida para verificar tu empresa en nuestra plataforma</p>
+        </div>
+
+        <div class="alert alert-info">
+            <strong>Información importante:</strong> La verificación de tu empresa puede tomar de 2 a 5 días hábiles.
+            Una vez verificada, tu empresa tendrá mayor visibilidad y credibilidad ante los estudiantes.
+        </div>
+
+        <form th:action="@{/empresa/solicitar-verificacion}" th:object="${verificacion}" method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ruc">RUC <span class="required">*</span></label>
+                    <input type="text" id="ruc" th:field="*{ruc}" required maxlength="11">
+                    <div class="help-text">Ingresa el RUC de tu empresa (11 dígitos)</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="telefonoContacto">Teléfono de Contacto <span class="required">*</span></label>
+                    <input type="tel" id="telefonoContacto" th:field="*{telefonoContacto}" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="razonSocial">Razón Social <span class="required">*</span></label>
+                <input type="text" id="razonSocial" th:field="*{razonSocial}" required>
+                <div class="help-text">Nombre legal completo de tu empresa</div>
+            </div>
+
+            <div class="form-group">
+                <label for="representanteLegal">Representante Legal <span class="required">*</span></label>
+                <input type="text" id="representanteLegal" th:field="*{representanteLegal}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="direccionFiscal">Dirección Fiscal <span class="required">*</span></label>
+                <textarea id="direccionFiscal" th:field="*{direccionFiscal}" rows="3" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="documentoVerificacion">Documento de Verificación</label>
+                <input type="text" id="documentoVerificacion" th:field="*{documentoVerificacion}" placeholder="Ej: Constancia de Situación Fiscal, etc.">
+                <div class="help-text">Describe el documento que adjuntarás para verificación (opcional por ahora)</div>
+            </div>
+
+            <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0;">
+                <button type="submit" class="btn">Enviar Solicitud de Verificación</button>
+                <a href="/empresa/dashboard" class="btn btn-outline">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

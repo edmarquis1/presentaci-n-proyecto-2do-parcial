@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publicar Pasantía - Sistema de Pasantías</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+            padding: 2rem;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-radius: 10px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: #718096;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #48bb78;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            background: #38a169;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #48bb78;
+            color: #48bb78;
+        }
+
+        .btn-outline:hover {
+            background: #48bb78;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #48bb78;
+            box-shadow: 0 0 0 3px rgba(72, 187, 120, 0.1);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-group input {
+            width: auto;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            color: #2d784d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .alert-error {
+            background: #fed7d7;
+            color: #c53030;
+            border: 1px solid #feb2b2;
+        }
+
+        .required {
+            color: #e53e3e;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="logo">SistemaPasantías</div>
+    <div>
+        <a href="/empresa/dashboard" class="btn btn-outline">← Volver al Dashboard</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1>📝 Publicar Nueva Pasantía</h1>
+        <p>Completa la información para publicar tu oferta de pasantía</p>
+    </div>
+
+    <!-- Mostrar mensajes de éxito/error -->
+    <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <form th:action="@{/empresa/publicar-pasantia}" th:object="${pasantia}" method="post">
+
+        <!-- Información Básica -->
+        <div class="form-group">
+            <label for="titulo">Título de la Pasantía <span class="required">*</span></label>
+            <input type="text" id="titulo" th:field="*{titulo}" class="form-control"
+                   placeholder="Ej: Desarrollador Full Stack Junior" required>
+        </div>
+
+        <div class="form-group">
+            <label for="descripcion">Descripción <span class="required">*</span></label>
+            <textarea id="descripcion" th:field="*{descripcion}" class="form-control"
+                      placeholder="Describe las responsabilidades, objetivos y beneficios de la pasantía..."
+                      required rows="5"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="requisitos">Requisitos <span class="required">*</span></label>
+            <textarea id="requisitos" th:field="*{requisitos}" class="form-control"
+                      placeholder="Conocimientos técnicos, habilidades blandas, nivel académico requerido..."
+                      required rows="4"></textarea>
+        </div>
+
+        <!-- Información de Ubicación y Modalidad -->
+        <div class="form-row">
+            <div class="form-group">
+                <label for="ubicacion">Ubicación <span class="required">*</span></label>
+                <input type="text" id="ubicacion" th:field="*{ubicacion}" class="form-control"
+                       placeholder="Ej: Lima, Perú" required>
+            </div>
+
+            <div class="form-group">
+                <label for="modalidad">Modalidad <span class="required">*</span></label>
+                <select id="modalidad" th:field="*{modalidad}" class="form-control" required>
+                    <option value="">Seleccionar modalidad</option>
+                    <option value="PRESENCIAL">Presencial</option>
+                    <option value="REMOTO">Remoto</option>
+                    <option value="HIBRIDO">Híbrido</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Duración y Vacantes -->
+        <div class="form-row">
+            <div class="form-group">
+                <label for="duracion">Duración <span class="required">*</span></label>
+                <input type="text" id="duracion" th:field="*{duracion}" class="form-control"
+                       placeholder="Ej: 6 meses" required>
+            </div>
+
+            <div class="form-group">
+                <label for="vacantes">Número de Vacantes <span class="required">*</span></label>
+                <input type="number" id="vacantes" th:field="*{vacantes}" class="form-control"
+                       min="1" value="1" required>
+            </div>
+        </div>
+
+        <!-- Área y Remuneración -->
+        <div class="form-row">
+            <div class="form-group">
+                <label for="area">Área <span class="required">*</span></label>
+                <select id="area" th:field="*{area}" class="form-control" required>
+                    <option value="">Seleccionar área</option>
+                    <option value="TECNOLOGIA">Tecnología</option>
+                    <option value="MARKETING">Marketing</option>
+                    <option value="FINANZAS">Finanzas</option>
+                    <option value="RECURSOS_HUMANOS">Recursos Humanos</option>
+                    <option value="DISENO">Diseño</option>
+                    <option value="VENTAS">Ventas</option>
+                    <option value="OPERACIONES">Operaciones</option>
+                    <option value="INVESTIGACION">Investigación</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="montoRemuneracion">Remuneración (opcional)</label>
+                <input type="number" id="montoRemuneracion" th:field="*{montoRemuneracion}"
+                       class="form-control" placeholder="Monto en soles" min="0">
+            </div>
+        </div>
+
+        <!-- Checkbox para remuneración -->
+        <div class="form-group">
+            <div class="checkbox-group">
+                <input type="checkbox" id="esRemunerado" th:field="*{esRemunerado}">
+                <label for="esRemunerado">¿Es remunerada?</label>
+            </div>
+        </div>
+
+        <!-- Información Adicional -->
+        <div class="form-group">
+            <label for="responsabilidades">Responsabilidades Principales</label>
+            <textarea id="responsabilidades" th:field="*{responsabilidades}" class="form-control"
+                      placeholder="Describe las tareas y responsabilidades específicas..."
+                      rows="4"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="beneficios">Beneficios Adicionales</label>
+            <textarea id="beneficios" th:field="*{beneficios}" class="form-control"
+                      placeholder="Capacitaciones, flexibilidad horaria, otros beneficios..."
+                      rows="3"></textarea>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="form-actions">
+            <a href="/empresa/dashboard" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn">Publicar Pasantía</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Mostrar/ocultar campo de remuneración basado en el checkbox
+    document.getElementById('esRemunerado').addEventListener('change', function() {
+        const montoField = document.getElementById('montoRemuneracion');
+        if (this.checked) {
+            montoField.required = true;
+            montoField.placeholder = "Monto en soles *";
+        } else {
+            montoField.required = false;
+            montoField.placeholder = "Monto en soles";
+            montoField.value = '';
+        }
+    });
+
+    // Validación inicial
+    document.addEventListener('DOMContentLoaded', function() {
+        const esRemunerado = document.getElementById('esRemunerado');
+        const montoField = document.getElementById('montoRemuneracion');
+
+        if (!esRemunerado.checked) {
+            montoField.required = false;
+        }
+    });
+</script>
+</body>
+</html>

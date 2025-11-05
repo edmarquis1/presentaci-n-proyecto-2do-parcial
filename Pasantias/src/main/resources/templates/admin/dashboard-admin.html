@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Administrador - Sistema de Pasantías</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, #ed64a6 0%, #805ad5 100%);
+            color: white;
+            padding: 2rem 0;
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .nav-menu {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,255,255,0.1);
+            border-left-color: white;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content {
+            padding: 2rem;
+            flex: 1;
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, #ed64a6 0%, #805ad5 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ed64a6;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #4a5568;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f7fafc;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #ed64a6;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #d53f8c;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #ed64a6;
+            color: #ed64a6;
+        }
+
+        .btn-outline:hover {
+            background: #ed64a6;
+            color: white;
+        }
+
+        .btn-success {
+            background: #48bb78;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .btn-info {
+            background: #4299e1;
+        }
+
+        .btn-info:hover {
+            background: #3182ce;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .table th, .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .table th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #c6f6d5;
+            color: #2d784d;
+        }
+
+        .badge-warning {
+            background: #fefcbf;
+            color: #744210;
+        }
+
+        .badge-danger {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .badge-warning {
+            background: #fefcbf;
+            color: #744210;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #ed64a6;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .chart-placeholder {
+            background: #f7fafc;
+            border: 2px dashed #e2e8f0;
+            border-radius: 10px;
+            padding: 3rem;
+            text-align: center;
+            color: #a0aec0;
+        }
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo">SistemaPasantías</div>
+        <div class="user-info" th:text="'Admin: ' + ${usuario.nombreCompleto}"></div>
+    </div>
+    <ul class="nav-menu">
+        <li class="nav-item"><a href="/admin/dashboard" class="nav-link active">📊 Dashboard</a></li>
+        <li class="nav-item"><a href="/admin/solicitudes-verificacion" class="nav-link">✅ Verificaciones
+            <span th:if="${solicitudesPendientes > 0}" class="badge badge-warning"
+                  th:text="${solicitudesPendientes}"></span>
+        </a></li>
+        <li class="nav-item"><a href="/admin/usuarios" class="nav-link">👥 Gestión de Usuarios</a></li>
+        <!-- ENLACES CORREGIDOS: -->
+        <li class="nav-item"><a href="/admin/moderacion" class="nav-link">🛡️ Moderación de Contenido</a></li>
+        <li class="nav-item"><a href="/admin/reportes" class="nav-link">📊 Reportes y Analytics</a></li>
+        <li class="nav-item"><a href="/admin/configuracion" class="nav-link">⚙️ Configuración del Sistema</a></li>
+    </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <nav class="top-navbar">
+        <div></div>
+        <div>
+            <a th:href="@{/}" class="btn btn-outline">Ir al Sitio</a>
+            <a th:href="@{/logout}" class="btn">Cerrar Sesión</a>
+        </div>
+    </nav>
+
+    <div class="content">
+        <!-- Dashboard Section -->
+        <div id="dashboard">
+            <div class="welcome-card">
+                <h1>Panel de Administración</h1>
+                <p>Gestiona el sistema completo de pasantías</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" th:text="${totalUsuarios}">0</div>
+                    <div class="stat-label">Usuarios Totales</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" th:text="${totalEmpresas}">0</div>
+                    <div class="stat-label">Empresas Registradas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" th:text="${totalEstudiantes}">0</div>
+                    <div class="stat-label">Estudiantes Activos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" th:text="${totalPasantias}">0</div>
+                    <div class="stat-label">Pasantías Publicadas</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de Verificaciones Pendientes -->
+        <div class="section">
+            <h2>✅ Verificaciones Pendientes</h2>
+            <div th:if="${solicitudesPendientes > 0}">
+                <p>Tienes <strong th:text="${solicitudesPendientes}"></strong> solicitudes de verificación pendientes.</p>
+                <a href="/admin/solicitudes-verificacion" class="btn btn-warning">Gestionar Verificaciones</a>
+            </div>
+            <div th:unless="${solicitudesPendientes > 0}">
+                <p>No hay solicitudes de verificación pendientes. ✅</p>
+            </div>
+        </div>
+
+        <!-- Acciones Rápidas -->
+        <div class="section">
+            <h2>🚀 Acciones Rápidas</h2>
+            <div>
+                <a href="/admin/usuarios" class="btn btn-info">👥 Gestionar Usuarios</a>
+                <a href="/admin/moderacion" class="btn">🛡️ Moderar Contenido</a>
+                <a href="/admin/reportes" class="btn btn-success">📊 Ver Reportes</a>
+                <a href="/admin/configuracion" class="btn btn-outline">⚙️ Configuración</a>
+            </div>
+        </div>
+
+        <!-- Actividad Reciente -->
+        <div class="section">
+            <h2>📈 Actividad Reciente</h2>
+            <div class="chart-placeholder">
+                Gráfico de actividad reciente del sistema
+                <div style="margin-top: 1rem; font-size: 0.9rem;">
+                    <div>📝 Nuevos registros hoy: 5</div>
+                    <div>💼 Pasantías publicadas hoy: 3</div>
+                    <div>📨 Aplicaciones hoy: 12</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

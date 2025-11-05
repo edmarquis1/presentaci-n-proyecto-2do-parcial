@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Pasantía - Sistema de Pasantías</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .breadcrumb {
+            color: #718096;
+            margin-bottom: 1rem;
+        }
+
+        .breadcrumb a {
+            color: #4299e1;
+            text-decoration: none;
+        }
+
+        .form-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 0.875rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4299e1;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-group input {
+            width: auto;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #48bb78;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .btn:hover {
+            background: #38a169;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #718096;
+            color: #718096;
+        }
+
+        .btn-outline:hover {
+            background: #718096;
+            color: white;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-error {
+            background: #fed7d7;
+            color: #c53030;
+            border: 1px solid #feb2b2;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            color: #2d784d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .error {
+            color: #e53e3e;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="logo">SistemaPasantías</div>
+    <div>
+        <a href="/empresa/mis-pasantias" class="btn btn-outline">← Volver a Mis Pasantías</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <div class="breadcrumb">
+            <a href="/empresa/dashboard">Dashboard</a> >
+            <a href="/empresa/mis-pasantias">Mis Pasantías</a> >
+            <span>Editar Pasantía</span>
+        </div>
+    </div>
+
+    <!-- Mostrar mensajes de error -->
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+    <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
+
+    <div class="form-container">
+        <h1 class="form-title">Editar Pasantía</h1>
+
+        <form th:action="@{/empresa/editar-pasantia/{id}(id=${pasantia.id})}" th:object="${pasantia}" method="post">
+            <!-- CSRF Token - forma segura que no causa error si _csrf no está disponible -->
+            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+            <div class="form-group">
+                <label for="titulo">Título de la Pasantía *</label>
+                <input type="text" id="titulo" th:field="*{titulo}" required>
+                <div th:if="${#fields.hasErrors('titulo')}" class="error" th:errors="*{titulo}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="descripcion">Descripción *</label>
+                <textarea id="descripcion" th:field="*{descripcion}" required placeholder="Describe las actividades y objetivos de la pasantía..."></textarea>
+                <div th:if="${#fields.hasErrors('descripcion')}" class="error" th:errors="*{descripcion}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="requisitos">Requisitos *</label>
+                <textarea id="requisitos" th:field="*{requisitos}" required placeholder="Lista los requisitos académicos, habilidades técnicas, etc..."></textarea>
+                <div th:if="${#fields.hasErrors('requisitos')}" class="error" th:errors="*{requisitos}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="responsabilidades">Responsabilidades</label>
+                <textarea id="responsabilidades" th:field="*{responsabilidades}" placeholder="Describe las responsabilidades del pasante..."></textarea>
+                <div th:if="${#fields.hasErrors('responsabilidades')}" class="error" th:errors="*{responsabilidades}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="beneficios">Beneficios</label>
+                <textarea id="beneficios" th:field="*{beneficios}" placeholder="Beneficios que ofrece la pasantía..."></textarea>
+                <div th:if="${#fields.hasErrors('beneficios')}" class="error" th:errors="*{beneficios}"></div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ubicacion">Ubicación *</label>
+                    <input type="text" id="ubicacion" th:field="*{ubicacion}" required placeholder="Ciudad, País">
+                    <div th:if="${#fields.hasErrors('ubicacion')}" class="error" th:errors="*{ubicacion}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="modalidad">Modalidad *</label>
+                    <select id="modalidad" th:field="*{modalidad}" required>
+                        <option value="">Seleccionar modalidad</option>
+                        <option value="PRESENCIAL">Presencial</option>
+                        <option value="REMOTO">Remoto</option>
+                        <option value="HIBRIDO">Híbrido</option>
+                    </select>
+                    <div th:if="${#fields.hasErrors('modalidad')}" class="error" th:errors="*{modalidad}"></div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="duracion">Duración (meses) *</label>
+                    <input type="number" id="duracion" th:field="*{duracion}" required min="1" max="24">
+                    <div th:if="${#fields.hasErrors('duracion')}" class="error" th:errors="*{duracion}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="vacantes">Vacantes *</label>
+                    <input type="number" id="vacantes" th:field="*{vacantes}" required min="1" max="50">
+                    <div th:if="${#fields.hasErrors('vacantes')}" class="error" th:errors="*{vacantes}"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="area">Área de Conocimiento *</label>
+                <input type="text" id="area" th:field="*{area}" required placeholder="Ej: Desarrollo de Software, Marketing, Finanzas...">
+                <div th:if="${#fields.hasErrors('area')}" class="error" th:errors="*{area}"></div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="esRemunerado" th:field="*{esRemunerado}">
+                        <label for="esRemunerado">¿Es remunerado?</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="montoRemuneracion">Monto de Remuneración</label>
+                    <input type="number" id="montoRemuneracion" th:field="*{montoRemuneracion}" min="0" placeholder="Monto en dólares">
+                    <div th:if="${#fields.hasErrors('montoRemuneracion')}" class="error" th:errors="*{montoRemuneracion}"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="estado">Estado *</label>
+                <select id="estado" th:field="*{estado}" required>
+                    <option value="">Seleccionar estado</option>
+                    <option value="ABIERTA">Abierta</option>
+                    <option value="CERRADA">Cerrada</option>
+                    <option value="PAUSADA">Pausada</option>
+                </select>
+                <div th:if="${#fields.hasErrors('estado')}" class="error" th:errors="*{estado}"></div>
+            </div>
+
+            <div class="form-actions">
+                <a href="/empresa/mis-pasantias" class="btn btn-outline">Cancelar</a>
+                <button type="submit" class="btn">Actualizar Pasantía</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

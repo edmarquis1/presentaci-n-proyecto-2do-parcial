@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscar Pasantías - Sistema de Pasantías</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4a5568;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .user-info {
+            background: #edf2f7;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: #718096;
+        }
+
+        .search-filters {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin-right: 1rem;
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-success {
+            background: #48bb78;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .results-info {
+            background: #edf2f7;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1.5rem;
+            color: #4a5568;
+        }
+
+        .pasantia-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+            transition: transform 0.3s ease;
+        }
+
+        .pasantia-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .pasantia-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .pasantia-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+
+        .pasantia-empresa {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .pasantia-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #718096;
+            font-size: 0.875rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #c6f6d5;
+            color: #2d784d;
+        }
+
+        .badge-area {
+            background: #bee3f8;
+            color: #2c5aa0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .empty-state h3 {
+            color: #4a5568;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            color: #718096;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="logo">SistemaPasantías</div>
+    <div class="nav-links">
+        <span class="user-info" th:text="'Estudiante: ' + ${usuario.nombreCompleto}"></span>
+        <a href="/estudiante/dashboard">Dashboard</a>
+        <a href="/estudiante/buscar-pasantias">Buscar Pasantías</a>
+        <a href="/estudiante/mis-aplicaciones">Mis Aplicaciones</a>
+        <a href="/estudiante/mis-documentos">Mis Documentos</a>
+        <a th:href="@{/logout}">Cerrar Sesión</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1>🔍 Buscar Pasantías</h1>
+        <p>Encuentra oportunidades de pasantías que se ajusten a tu perfil e intereses</p>
+    </div>
+
+    <!-- Filtros de Búsqueda -->
+    <div class="search-filters">
+        <form th:action="@{/estudiante/buscar-pasantias}" method="get">
+            <div class="filter-grid">
+                <div class="form-group">
+                    <label for="titulo">Palabras clave</label>
+                    <input type="text" id="titulo" name="titulo" th:value="${titulo}"
+                           placeholder="Ej: Desarrollo Web, Marketing Digital...">
+                </div>
+
+                <div class="form-group">
+                    <label for="ubicacion">Ubicación</label>
+                    <input type="text" id="ubicacion" name="ubicacion" th:value="${ubicacion}"
+                           placeholder="Ej: Lima, Arequipa, Remoto...">
+                </div>
+
+                <div class="form-group">
+                    <label for="modalidad">Modalidad</label>
+                    <select id="modalidad" name="modalidad">
+                        <option value="">Todas las modalidades</option>
+                        <option value="Presencial" th:selected="${modalidad == 'Presencial'}">Presencial</option>
+                        <option value="Remoto" th:selected="${modalidad == 'Remoto'}">Remoto</option>
+                        <option value="Híbrido" th:selected="${modalidad == 'Híbrido'}">Híbrido</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="area">Área de interés</label>
+                    <select id="area" name="area">
+                        <option value="">Todas las áreas</option>
+                        <option value="Tecnología" th:selected="${area == 'Tecnología'}">Tecnología</option>
+                        <option value="Marketing" th:selected="${area == 'Marketing'}">Marketing</option>
+                        <option value="Finanzas" th:selected="${area == 'Finanzas'}">Finanzas</option>
+                        <option value="Recursos Humanos" th:selected="${area == 'Recursos Humanos'}">Recursos Humanos</option>
+                        <option value="Operaciones" th:selected="${area == 'Operaciones'}">Operaciones</option>
+                        <option value="Ventas" th:selected="${area == 'Ventas'}">Ventas</option>
+                        <option value="Diseño" th:selected="${area == 'Diseño'}">Diseño</option>
+                        <option value="Investigación" th:selected="${area == 'Investigación'}">Investigación</option>
+                        <option value="Otro" th:selected="${area == 'Otro'}">Otro</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <button type="submit" class="btn">🔍 Buscar Pasantías</button>
+                <a th:href="@{/estudiante/buscar-pasantias}" class="btn btn-outline">🔄 Limpiar Filtros</a>
+                <a href="/estudiante/dashboard" class="btn btn-outline">← Volver al Dashboard</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Información de Resultados -->
+    <div th:if="${pasantias != null}" class="results-info">
+        <strong th:text="'📊 Se encontraron ' + ${pasantias.size()} + ' pasantías'"></strong>
+        <span th:if="${titulo != null and !titulo.isEmpty()}" th:text="' • Palabras clave: ' + ${titulo}"></span>
+        <span th:if="${ubicacion != null and !ubicacion.isEmpty()}" th:text="' • Ubicación: ' + ${ubicacion}"></span>
+        <span th:if="${modalidad != null and !modalidad.isEmpty()}" th:text="' • Modalidad: ' + ${modalidad}"></span>
+        <span th:if="${area != null and !area.isEmpty()}" th:text="' • Área: ' + ${area}"></span>
+    </div>
+
+    <!-- Lista de Pasantías -->
+    <div th:if="${pasantias != null and pasantias.size() > 0}">
+        <div th:each="pasantia : ${pasantias}" class="pasantia-card">
+            <div class="pasantia-header">
+                <div style="flex: 1;">
+                    <div class="pasantia-title" th:text="${pasantia.titulo}">Título de la Pasantía</div>
+                    <div class="pasantia-empresa" th:text="${pasantia.empresa.nombre}">Nombre de la Empresa</div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-direction: column; align-items: flex-end;">
+                    <span class="badge badge-success" th:text="${pasantia.estado}">ABIERTA</span>
+                    <span th:if="${pasantia.area != null}" class="badge badge-area" th:text="${pasantia.area}">Tecnología</span>
+                </div>
+            </div>
+
+            <div class="pasantia-meta">
+                <div class="meta-item">
+                    <i>📍</i>
+                    <span th:text="${pasantia.ubicacion}">Lima, Perú</span>
+                </div>
+                <div class="meta-item">
+                    <i>💼</i>
+                    <span th:text="${pasantia.modalidad}">Presencial</span>
+                </div>
+                <div class="meta-item">
+                    <i>⏱️</i>
+                    <span th:text="${pasantia.duracion}">6 meses</span>
+                </div>
+                <div class="meta-item">
+                    <i>👥</i>
+                    <span th:text="${pasantia.vacantes} + ' vacante(s)'">2 vacantes</span>
+                </div>
+                <div class="meta-item">
+                    <i>💰</i>
+                    <span th:text="${pasantia.esRemunerado} ? 'Remunerada' : 'No remunerada'">Remunerada</span>
+                </div>
+            </div>
+
+            <p style="color: #718096; line-height: 1.5; margin-bottom: 1.5rem;"
+               th:text="${pasantia.descripcion.length() > 200} ?
+                           ${pasantia.descripcion.substring(0, 200) + '...'} :
+                           ${pasantia.descripcion}">
+                Descripción de la pasantía que incluye las actividades principales y objetivos del puesto...
+            </p>
+
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <a th:href="@{/estudiante/aplicar/{id}(id=${pasantia.id})}"
+                   class="btn btn-success">📨 Aplicar a esta Pasantía</a>
+                <button class="btn btn-outline">📋 Ver Detalles Completos</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estado vacío -->
+    <div th:if="${pasantias != null and pasantias.size() == 0}" class="empty-state">
+        <h3>🔍 No se encontraron pasantías</h3>
+        <p>No hay pasantías que coincidan con tus criterios de búsqueda.</p>
+        <p style="font-size: 0.875rem; color: #a0aec0; margin-bottom: 1.5rem;">
+            Intenta ajustar los filtros o buscar con términos más generales.
+        </p>
+        <a th:href="@{/estudiante/buscar-pasantias}" class="btn">🔄 Ver Todas las Pasantías</a>
+    </div>
+
+    <!-- Estado inicial (sin búsqueda) -->
+    <div th:if="${pasantias == null}" class="empty-state">
+        <h3>🎯 Comienza tu búsqueda</h3>
+        <p>Utiliza los filtros de arriba para encontrar pasantías que se ajusten a tu perfil.</p>
+        <p style="font-size: 0.875rem; color: #a0aec0;">
+            Puedes buscar por palabras clave, ubicación, modalidad y área de interés.
+        </p>
+    </div>
+</div>
+</body>
+</html>

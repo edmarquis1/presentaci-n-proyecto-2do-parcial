@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Aplicaciones - Sistema de Pasantías</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4a5568;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .user-info {
+            background: #edf2f7;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            color: #4a5568;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 0.875rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+        }
+
+        .btn-success {
+            background: #48bb78;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .btn-warning {
+            background: #ed8936;
+        }
+
+        .btn-warning:hover {
+            background: #dd771c;
+        }
+
+        .btn-danger {
+            background: #f56565;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.875rem;
+        }
+
+        .aplicacion-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .aplicacion-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .aplicacion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .pasantia-info h3 {
+            color: #4a5568;
+            margin-bottom: 0.25rem;
+        }
+
+        .pasantia-info p {
+            color: #718096;
+            font-size: 0.875rem;
+        }
+
+        .aplicacion-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #718096;
+            font-size: 0.875rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #c6f6d5;
+            color: #2d784d;
+        }
+
+        .badge-warning {
+            background: #fefcbf;
+            color: #744210;
+        }
+
+        .badge-danger {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .badge-info {
+            background: #bee3f8;
+            color: #2c5aa0;
+        }
+
+        .comentarios {
+            background: #f7fafc;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-top: 1rem;
+        }
+
+        .comentarios h4 {
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .comentarios p {
+            color: #718096;
+            font-size: 0.875rem;
+            line-height: 1.4;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .empty-state h3 {
+            color: #4a5568;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            color: #718096;
+            margin-bottom: 1.5rem;
+        }
+
+        .filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="logo">SistemaPasantías</div>
+    <div class="nav-links">
+        <span class="user-info" th:text="'Estudiante: ' + ${usuario.nombreCompleto}"></span>
+        <a href="/estudiante/dashboard">Dashboard</a>
+        <a href="/estudiante/buscar-pasantias">Buscar Pasantías</a>
+        <a href="/estudiante/mis-aplicaciones">Mis Aplicaciones</a>
+        <a href="/estudiante/mis-documentos">Mis Documentos</a>
+        <a th:href="@{/logout}">Cerrar Sesión</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1>📄 Mis Aplicaciones</h1>
+        <a href="/estudiante/buscar-pasantias" class="btn btn-success">🔍 Buscar Más Pasantías</a>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number" th:text="${aplicaciones != null ? aplicaciones.size() : 0}">0</div>
+            <div class="stat-label">Total Aplicaciones</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" th:text="${aplicaciones != null ? aplicaciones.?[estado.name() == 'PENDIENTE'].size() : 0}">0</div>
+            <div class="stat-label">Pendientes</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" th:text="${aplicaciones != null ? aplicaciones.?[estado.name() == 'ENTREVISTA'].size() : 0}">0</div>
+            <div class="stat-label">Entrevistas</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" th:text="${aplicaciones != null ? aplicaciones.?[estado.name() == 'ACEPTADA'].size() : 0}">0</div>
+            <div class="stat-label">Aceptadas</div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filters">
+        <div class="filter-group">
+            <label><strong>Filtrar por estado:</strong></label>
+            <select class="filter-select" onchange="filterAplicaciones(this.value)">
+                <option value="all">Todas las aplicaciones</option>
+                <option value="PENDIENTE">Pendientes</option>
+                <option value="REVISION">En Revisión</option>
+                <option value="ENTREVISTA">Entrevistas</option>
+                <option value="ACEPTADA">Aceptadas</option>
+                <option value="RECHAZADA">Rechazadas</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Lista de Aplicaciones -->
+    <div th:if="${aplicaciones != null and aplicaciones.size() > 0}">
+        <div th:each="aplicacion : ${aplicaciones}" class="aplicacion-card" th:attr="data-estado=${aplicacion.estado}">
+            <div class="aplicacion-header">
+                <div class="pasantia-info">
+                    <h3 th:text="${aplicacion.pasantia.titulo}">Título de la Pasantía</h3>
+                    <p th:text="${aplicacion.pasantia.empresa.nombre}">Nombre de la Empresa</p>
+                </div>
+                <span th:text="${aplicacion.estado}"
+                      style="padding: 0.25rem 0.75rem; border-radius: 15px; font-size: 0.875rem; font-weight: 600;"
+                      th:class="${aplicacion.estado == 'PENDIENTE'} ? 'estado-pendiente' :
+                (${aplicacion.estado == 'ACEPTADA'} ? 'estado-aceptada' :
+                (${aplicacion.estado == 'RECHAZADA'} ? 'estado-rechazada' :
+                (${aplicacion.estado == 'ENTREVISTA'} ? 'estado-otro' :
+                'estado-otro')))"></span>
+            </div>
+
+            <div class="aplicacion-meta">
+                <div class="meta-item">
+                    <i>📅</i>
+                    <span th:text="${#temporals.format(aplicacion.fechaAplicacion, 'dd/MM/yyyy')}">01/01/2024</span>
+                </div>
+                <div class="meta-item">
+                    <i>📍</i>
+                    <span th:text="${aplicacion.pasantia.ubicacion}">Lima, Perú</span>
+                </div>
+                <div class="meta-item">
+                    <i>💼</i>
+                    <span th:text="${aplicacion.pasantia.modalidad}">Presencial</span>
+                </div>
+                <div class="meta-item">
+                    <i>⏱️</i>
+                    <span th:text="${aplicacion.pasantia.duracion}">6 meses</span>
+                </div>
+            </div>
+
+            <div th:if="${aplicacion.comentariosEmpresa}" class="comentarios">
+                <h4>💬 Comentarios de la Empresa:</h4>
+                <p th:text="${aplicacion.comentariosEmpresa}">Los comentarios de la empresa aparecerán aquí...</p>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <button class="btn btn-outline btn-sm">📋 Ver Detalles</button>
+                <button th:if="${aplicacion.estado == 'PENDIENTE'}" class="btn btn-danger btn-sm">❌ Cancelar Aplicación</button>
+                <button th:if="${aplicacion.estado == 'ENTREVISTA'}" class="btn btn-success btn-sm">✅ Confirmar Entrevista</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estado vacío -->
+    <div th:if="${aplicaciones == null or aplicaciones.size() == 0}" class="empty-state">
+        <h3>📭 No tienes aplicaciones</h3>
+        <p>No has aplicado a ninguna pasantía todavía.</p>
+        <p style="font-size: 0.875rem; color: #a0aec0; margin-bottom: 1.5rem;">
+            ¡Encuentra pasantías que se ajusten a tu perfil y comienza a aplicar!
+        </p>
+        <a href="/estudiante/buscar-pasantias" class="btn btn-success">🔍 Buscar Pasantías</a>
+    </div>
+</div>
+
+<script>
+    function filterAplicaciones(estado) {
+        const aplicaciones = document.querySelectorAll('.aplicacion-card');
+
+        aplicaciones.forEach(aplicacion => {
+            if (estado === 'all' || aplicacion.getAttribute('data-estado') === estado) {
+                aplicacion.style.display = 'block';
+            } else {
+                aplicacion.style.display = 'none';
+            }
+        });
+    }
+</script>
+</body>
+</html>

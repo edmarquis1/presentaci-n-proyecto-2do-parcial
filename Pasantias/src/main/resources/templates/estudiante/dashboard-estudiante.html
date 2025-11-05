@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Estudiante - Sistema de Pasantías</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4a5568;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .user-info {
+            background: #edf2f7;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+
+        .dashboard {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="logo">SistemaPasantías</div>
+    <div class="nav-links">
+        <span class="user-info" th:text="'Estudiante: ' + ${usuario.nombreCompleto}">Estudiante: Juan Pérez</span>
+        <a href="/estudiante/dashboard">Dashboard</a>
+        <a href="/">Inicio</a>
+        <a th:href="@{/logout}">Cerrar Sesión</a>
+    </div>
+</nav>
+
+<div class="dashboard">
+    <div class="welcome-card">
+        <h1>¡Bienvenido, <span th:text="${usuario.nombre}">Juan</span>!</h1>
+        <p>Gestiona tus pasantías y oportunidades profesionales</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number" th:text="${totalAplicaciones != null ? totalAplicaciones : 0}">0</div>
+            <div class="stat-label">Total Aplicaciones</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" th:text="${aplicacionesPendientes != null ? aplicacionesPendientes : 0}">0</div>
+            <div class="stat-label">Pendientes</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" th:text="${aplicacionesAceptadas != null ? aplicacionesAceptadas : 0}">0</div>
+            <div class="stat-label">Aceptadas</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" th:text="${pasantiasDisponibles != null ? pasantiasDisponibles : 0}">0</div>
+            <div class="stat-label">Pasantías Disponibles</div>
+        </div>
+    </div>
+
+    <div style="background: white; padding: 2rem; border-radius: 10px; margin-bottom: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+        <h2>Acciones Rápidas</h2>
+        <div style="margin-top: 1rem;">
+            <a href="/estudiante/buscar-pasantias" class="btn">Buscar Pasantías</a>
+            <a href="/estudiante/mis-aplicaciones" class="btn btn-outline">Mis Aplicaciones</a>
+            <a href="/estudiante/mis-documentos" class="btn btn-outline">Mis Documentos</a>
+        </div>
+    </div>
+
+    <div style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+        <h2>Aplicaciones Recientes</h2>
+
+        <!-- LÍNEA CORREGIDA: usa 'and' en lugar de '&&' y verifica size() -->
+        <div th:if="${aplicacionesRecientes != null and aplicacionesRecientes.size()gt 0}">
+            <div th:each="aplicacion : ${aplicacionesRecientes}" style="border: 1px solid #e2e8f0; padding: 1rem; border-radius: 5px; margin-top: 1rem;">
+                <div style="display: flex; justify-content: space-between;">
+                    <div>
+                        <strong th:text="${aplicacion.pasantia != null ? aplicacion.pasantia.titulo : 'Pasantía'}">Título de Pasantía</strong>
+                        <div th:text="${aplicacion.pasantia != null and aplicacion.pasantia.empresa != null ? aplicacion.pasantia.empresa.nombre : 'Empresa'}">Empresa</div>
+                    </div>
+                    <span th:switch="${aplicacion.estado}"
+                          style="padding: 0.25rem 0.75rem; border-radius: 15px; font-size: 0.875rem; font-weight: 600;">
+
+    <span th:case="'PENDIENTE'"
+          style="background: #fefcbf; color: #744210;"
+          th:text="${aplicacion.estado}">PENDIENTE</span>
+
+    <span th:case="'ACEPTADA'"
+          style="background: #c6f6d5; color: #2d784d;"
+          th:text="${aplicacion.estado}">ACEPTADA</span>
+
+    <span th:case="'RECHAZADA'"
+          style="background: #fed7d7; color: #c53030;"
+          th:text="${aplicacion.estado}">RECHAZADA</span>
+
+    <span th:case="*"
+          style="background: #bee3f8; color: #2c5aa0;"
+          th:text="${aplicacion.estado != null ? aplicacion.estado : 'PENDIENTE'}">OTRO</span>
+</span>
+                </div>
+                <div style="margin-top: 0.5rem; color: #718096;">
+                    Fecha: <span th:if="${aplicacion.fechaAplicacion != null}" th:text="${#temporals.format(aplicacion.fechaAplicacion, 'dd/MM/yyyy')}">01/01/2024</span>
+                    <span th:if="${aplicacion.fechaAplicacion == null}">Fecha no disponible</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mensaje cuando no hay aplicaciones -->
+        <div th:if="${aplicacionesRecientes == null or aplicacionesRecientes.size() == 0}" style="text-align: center; padding: 2rem;">
+            <p>No tienes aplicaciones recientes.</p>
+            <a href="/estudiante/buscar-pasantias" class="btn">Buscar Pasantías</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

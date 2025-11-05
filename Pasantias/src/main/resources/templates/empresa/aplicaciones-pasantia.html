@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplicaciones - Sistema de Pasantías</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .breadcrumb {
+            color: #718096;
+            margin-bottom: 1rem;
+        }
+
+        .breadcrumb a {
+            color: #4299e1;
+            text-decoration: none;
+        }
+
+        .pasantia-info {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .pasantia-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .aplicacion-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #48bb78;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 0.875rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #48bb78;
+            color: white;
+            padding: 8px 16px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .btn:hover {
+            background: #38a169;
+        }
+
+        .btn-info {
+            background: #4299e1;
+        }
+
+        .btn-warning {
+            background: #ed8936;
+        }
+
+        .btn-danger {
+            background: #f56565;
+        }
+
+        .btn-success {
+            background: #48bb78;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #48bb78;
+            color: #48bb78;
+        }
+
+        .btn-outline:hover {
+            background: #48bb78;
+            color: white;
+        }
+
+        .aplicacion-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .aplicacion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .estudiante-info h3 {
+            color: #4a5568;
+            margin-bottom: 0.25rem;
+        }
+
+        .estudiante-info p {
+            color: #718096;
+            font-size: 0.875rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #c6f6d5;
+            color: #2d784d;
+        }
+
+        .badge-warning {
+            background: #fefcbf;
+            color: #744210;
+        }
+
+        .badge-danger {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .badge-info {
+            background: #bee3f8;
+            color: #2c5aa0;
+        }
+
+        .aplicacion-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #718096;
+            font-size: 0.875rem;
+        }
+
+        .comentarios {
+            background: #f7fafc;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+
+        .comentarios h4 {
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+
+        .estado-form {
+            background: #f7fafc;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-top: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 0.875rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .empty-state h3 {
+            color: #4a5568;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            color: #718096;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="logo">SistemaPasantías</div>
+    <div>
+        <a href="/empresa/mis-pasantias" class="btn btn-outline">← Volver a Mis Pasantías</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <div class="breadcrumb">
+            <a href="/empresa/dashboard">Dashboard</a> >
+            <a href="/empresa/mis-pasantias">Mis Pasantías</a> >
+            <span>Aplicaciones</span>
+        </div>
+
+        <div class="pasantia-info">
+            <h1 class="pasantia-title" th:text="${pasantia.titulo}">Título de la Pasantía</h1>
+            <p style="color: #718096;">Gestiona las aplicaciones recibidas para esta pasantía</p>
+        </div>
+    </div>
+
+    <!-- Estadísticas Corregidas - Usando variables del controlador -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number" th:text="${totalAplicaciones} ?: 0">0</div>
+            <div class="stat-label">Total Aplicaciones</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" th:text="${aplicacionesPendientes} ?: 0">0</div>
+            <div class="stat-label">Pendientes</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" th:text="${aplicacionesRevision} ?: 0">0</div>
+            <div class="stat-label">En Revisión</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" th:text="${aplicacionesEntrevista} ?: 0">0</div>
+            <div class="stat-label">Entrevistas</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" th:text="${aplicacionesAceptadas} ?: 0">0</div>
+            <div class="stat-label">Aceptadas</div>
+        </div>
+    </div>
+
+    <!-- Lista de Aplicaciones -->
+    <div th:if="${aplicaciones != null and aplicaciones.size() > 0}">
+        <div th:each="aplicacion : ${aplicaciones}" class="aplicacion-card">
+            <div class="aplicacion-header">
+                <div class="estudiante-info">
+                    <h3 th:text="${aplicacion.estudiante.nombreCompleto}">Nombre del Estudiante</h3>
+                    <p th:text="${aplicacion.estudiante.email}">email@ejemplo.com</p>
+                </div>
+                <!-- Badge corregido -->
+                <span th:switch="${aplicacion.estado}">
+    <span th:case="'PENDIENTE'" class="badge badge-warning" th:text="${aplicacion.estado}"></span>
+    <span th:case="'ACEPTADA'" class="badge badge-success" th:text="${aplicacion.estado}"></span>
+    <span th:case="'RECHAZADA'" class="badge badge-danger" th:text="${aplicacion.estado}"></span>
+    <span th:case="'ENTREVISTA'" class="badge badge-info" th:text="${aplicacion.estado}"></span>
+    <span th:case="'REVISION'" class="badge badge-info" th:text="${aplicacion.estado}"></span>
+    <span th:case="*" class="badge badge-info" th:text="${aplicacion.estado}"></span>
+</span>
+            </div>
+
+            <div class="aplicacion-meta">
+                <div class="meta-item">
+                    <i>📅</i>
+                    <span th:text="${#temporals.format(aplicacion.fechaAplicacion, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</span>
+                </div>
+                <div class="meta-item">
+                    <i>📄</i>
+                    <span th:if="${aplicacion.cvArchivo != null}">
+                            <a th:href="@{${aplicacion.cvArchivo}}" target="_blank">Ver CV</a>
+                        </span>
+                    <span th:if="${aplicacion.cvArchivo == null}">CV no disponible</span>
+                </div>
+            </div>
+
+            <div th:if="${aplicacion.comentariosEmpresa}" class="comentarios">
+                <h4>📝 Tus Comentarios:</h4>
+                <p th:text="${aplicacion.comentariosEmpresa}"></p>
+            </div>
+
+            <!-- Formulario con CSRF Token -->
+            <form th:action="@{/empresa/aplicaciones/{id}/cambiar-estado(id=${aplicacion.id})}" method="post" class="estado-form">
+                <input type="hidden" name="_csrf" th:value="*{_csrf?.token}" />
+
+                <div class="form-group">
+                    <label for="nuevoEstado">Cambiar Estado:</label>
+                    <select id="nuevoEstado" name="nuevoEstado" required>
+                        <option value="PENDIENTE" th:selected="${aplicacion.estado == 'PENDIENTE'}">Pendiente</option>
+                        <option value="REVISION" th:selected="${aplicacion.estado == 'REVISION'}">En Revisión</option>
+                        <option value="ENTREVISTA" th:selected="${aplicacion.estado == 'ENTREVISTA'}">Entrevista</option>
+                        <option value="ACEPTADA" th:selected="${aplicacion.estado == 'ACEPTADA'}">Aceptada</option>
+                        <option value="RECHAZADA" th:selected="${aplicacion.estado == 'RECHAZADA'}">Rechazada</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="comentarios">Comentarios (opcional):</label>
+                    <textarea id="comentarios" name="comentarios" rows="3" placeholder="Agrega comentarios para el estudiante..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success">Actualizar Estado</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Estado vacío -->
+    <div th:if="${aplicaciones == null or aplicaciones.size() == 0}" class="empty-state">
+        <h3>📭 No hay aplicaciones aún</h3>
+        <p>Esta pasantía no ha recibido aplicaciones todavía.</p>
+        <a href="/empresa/mis-pasantias" class="btn btn-outline">Volver a Mis Pasantías</a>
+    </div>
+</div>
+</body>
+</html>

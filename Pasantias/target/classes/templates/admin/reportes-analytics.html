@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes y Analytics - Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, #ed64a6 0%, #805ad5 100%);
+            color: white;
+            padding: 2rem 0;
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .nav-menu {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,255,255,0.1);
+            border-left-color: white;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content {
+            padding: 2rem;
+            flex: 1;
+        }
+
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #4a5568;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f7fafc;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #ed64a6;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #d53f8c;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #ed64a6;
+            color: #ed64a6;
+        }
+
+        .btn-outline:hover {
+            background: #ed64a6;
+            color: white;
+        }
+
+        .btn-success {
+            background: #48bb78;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .btn-info {
+            background: #4299e1;
+        }
+
+        .btn-info:hover {
+            background: #3182ce;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ed64a6;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .chart-placeholder {
+            background: #f7fafc;
+            border: 2px dashed #e2e8f0;
+            border-radius: 10px;
+            padding: 3rem;
+            text-align: center;
+            color: #a0aec0;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo">SistemaPasantías</div>
+        <div class="user-info" th:text="'Admin: ' + ${usuario.nombreCompleto}"></div>
+    </div>
+    <ul class="nav-menu">
+        <li class="nav-item"><a href="/admin/dashboard" class="nav-link">📊 Dashboard</a></li>
+        <li class="nav-item"><a href="/admin/solicitudes-verificacion" class="nav-link">✅ Verificaciones</a></li>
+        <li class="nav-item"><a href="/admin/usuarios" class="nav-link">👥 Gestión de Usuarios</a></li>
+        <li class="nav-item"><a href="/admin/moderacion" class="nav-link">🛡️ Moderación de Contenido</a></li>
+        <li class="nav-item"><a href="/admin/reportes" class="nav-link active">📊 Reportes y Analytics</a></li>
+        <li class="nav-item"><a href="/admin/configuracion" class="nav-link">⚙️ Configuración del Sistema</a></li>
+    </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <nav class="top-navbar">
+        <div><h2>📊 Reportes y Analytics</h2></div>
+        <div>
+            <a th:href="@{/admin/dashboard}" class="btn btn-outline">← Volver al Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="content">
+        <!-- Filtros -->
+        <div class="section">
+            <div class="filter-group">
+                <label><strong>Período:</strong></label>
+                <select class="filter-select">
+                    <option>Últimos 7 días</option>
+                    <option>Últimos 30 días</option>
+                    <option>Últimos 3 meses</option>
+                    <option>Último año</option>
+                </select>
+
+                <label><strong>Tipo de Reporte:</strong></label>
+                <select class="filter-select">
+                    <option>Usuarios</option>
+                    <option>Pasantías</option>
+                    <option>Aplicaciones</option>
+                    <option>Empresas</option>
+                </select>
+
+                <button class="btn">Aplicar Filtros</button>
+            </div>
+        </div>
+
+        <!-- Estadísticas Principales -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" th:text="${totalUsuarios} ?: 156">156</div>
+                <div class="stat-label">Usuarios Registrados</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" th:text="${totalPasantias} ?: 89">89</div>
+                <div class="stat-label">Pasantías Publicadas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">342</div>
+                <div class="stat-label">Aplicaciones Totales</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">87%</div>
+                <div class="stat-label">Tasa de Éxito</div>
+            </div>
+        </div>
+
+        <!-- Gráficos -->
+        <div class="chart-container">
+            <h3>📈 Crecimiento de Usuarios</h3>
+            <div class="chart-placeholder">
+                Gráfico de usuarios por tipo (Estudiantes, Empresas, Administradores)
+                <div style="margin-top: 1rem; font-size: 0.9rem;">
+                    <div>👨‍🎓 Estudiantes: 120</div>
+                    <div>🏢 Empresas: 32</div>
+                    <div>👨‍💼 Administradores: 4</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h3>📊 Actividad del Sistema</h3>
+            <div class="chart-placeholder">
+                Gráfico de actividad mensual (Registros, Pasantías, Aplicaciones)
+                <div style="margin-top: 1rem; font-size: 0.9rem;">
+                    <div>📝 Nuevas Pasantías: 15 este mes</div>
+                    <div>📨 Aplicaciones: 67 este mes</div>
+                    <div>👥 Nuevos Usuarios: 23 este mes</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h3>🏢 Empresas más Activas</h3>
+            <div class="chart-placeholder">
+                Ranking de empresas por número de pasantías publicadas
+                <div style="margin-top: 1rem; font-size: 0.9rem; text-align: left;">
+                    <div>1. Tech Solutions - 8 pasantías</div>
+                    <div>2. Marketing Pro - 6 pasantías</div>
+                    <div>3. Desarrollo Web SA - 5 pasantías</div>
+                    <div>4. Consultoría IT - 4 pasantías</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Acciones de Exportación -->
+        <div class="section">
+            <h2>📤 Exportar Reportes</h2>
+            <div>
+                <button class="btn btn-success">Generar Reporte PDF</button>
+                <button class="btn btn-info">Exportar Datos Excel</button>
+                <button class="btn btn-outline">Reporte Personalizado</button>
+                <button class="btn btn-outline">Enviar por Email</button>
+            </div>
+        </div>
+
+        <!-- Reportes Predefinidos -->
+        <div class="section">
+            <h2>📋 Reportes Predefinidos</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+                <div class="stat-card">
+                    <h4>📊 Reporte de Usuarios</h4>
+                    <p>Listado completo de usuarios registrados</p>
+                    <button class="btn btn-sm">Ver Reporte</button>
+                </div>
+                <div class="stat-card">
+                    <h4>💼 Reporte de Pasantías</h4>
+                    <p>Pasantías publicadas y su estado</p>
+                    <button class="btn btn-sm">Ver Reporte</button>
+                </div>
+                <div class="stat-card">
+                    <h4>📨 Reporte de Aplicaciones</h4>
+                    <p>Aplicaciones por pasantía y estado</p>
+                    <button class="btn btn-sm">Ver Reporte</button>
+                </div>
+                <div class="stat-card">
+                    <h4>✅ Reporte de Verificaciones</h4>
+                    <p>Estado de verificaciones de empresas</p>
+                    <button class="btn btn-sm">Ver Reporte</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

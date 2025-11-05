@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Empresa - Sistema de Pasantías</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 2rem 0;
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .verificacion-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .verificacion-verificada {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .verificacion-pendiente {
+            background: #fefcbf;
+            color: #744210;
+        }
+
+        .verificacion-rechazada {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .verificacion-revision {
+            background: #bee3f8;
+            color: #2a4365;
+        }
+
+        .nav-menu {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,255,255,0.1);
+            border-left-color: white;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content {
+            padding: 2rem;
+            flex: 1;
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #48bb78;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #4a5568;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f7fafc;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #48bb78;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #38a169;
+        }
+
+        .btn-success {
+            background: #48bb78;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .btn-info {
+            background: #4299e1;
+        }
+
+        .btn-info:hover {
+            background: #3182ce;
+        }
+
+        .btn-warning {
+            background: #ed8936;
+        }
+
+        .btn-warning:hover {
+            background: #dd771c;
+        }
+
+        .btn-danger {
+            background: #e53e3e;
+        }
+
+        .btn-danger:hover {
+            background: #c53030;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #48bb78;
+            color: #48bb78;
+        }
+
+        .btn-outline:hover {
+            background: #48bb78;
+            color: white;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .table th, .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .table th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #c6f6d5;
+            color: #2d784d;
+        }
+
+        .badge-warning {
+            background: #fefcbf;
+            color: #744210;
+        }
+
+        .badge-danger {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .badge-info {
+            background: #bee3f8;
+            color: #2c5aa0;
+        }
+
+        .pasantia-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .pasantia-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .pasantia-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .pasantia-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+
+        .pasantia-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #718096;
+            font-size: 0.875rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-warning {
+            background: #fefcbf;
+            color: #744210;
+            border: 1px solid #faf089;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            color: #2d784d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .alert-danger {
+            background: #fed7d7;
+            color: #c53030;
+            border: 1px solid #feb2b2;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            color: #2a4365;
+            border: 1px solid #90cdf4;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo">SistemaPasantías</div>
+        <div class="user-info" th:text="'Empresa: ' + ${empresa.nombre}"></div>
+        <div th:if="${verificacion != null}">
+            <span th:class="'verificacion-badge ' +
+                (${verificacion.estado.name() == 'VERIFICADA'} ? 'verificacion-verificada' :
+                (${verificacion.estado.name() == 'RECHAZADA'} ? 'verificacion-rechazada' :
+                (${verificacion.estado.name() == 'EN_REVISION'} ? 'verificacion-revision' : 'verificacion-pendiente')))"
+                  th:text="${verificacion.estado.name() == 'VERIFICADA'} ? '✓ Verificada' :
+                            (${verificacion.estado.name() == 'PENDIENTE'} ? '⏳ Pendiente' :
+                            (${verificacion.estado.name() == 'EN_REVISION'} ? '🔍 En Revisión' : '❌ Rechazada'))">
+                Estado Verificación
+            </span>
+        </div>
+        <div th:if="${verificacion == null}">
+            <span class="verificacion-badge verificacion-pendiente">⚠️ No Verificada</span>
+        </div>
+    </div>
+    <ul class="nav-menu">
+        <li class="nav-item"><a href="/empresa/dashboard" class="nav-link active">📊 Dashboard</a></li>
+        <li class="nav-item"><a href="/empresa/mis-pasantias" class="nav-link">💼 Mis Pasantías</a></li>
+        <li class="nav-item"><a href="/empresa/publicar-pasantia" class="nav-link">📝 Publicar Pasantía</a></li>
+        <li class="nav-item"><a href="/empresa/mensajes" class="nav-link">💬 Mensajes</a></li>
+        <li class="nav-item"><a href="/empresa/perfil" class="nav-link">👤 Perfil Empresa</a></li>
+        <!-- MOSTRAR SOLICITAR VERIFICACIÓN SI NO HAY O ESTÁ RECHAZADA -->
+        <li th:if="${verificacion == null or verificacion.estado.name() == 'RECHAZADA'}" class="nav-item">
+            <a href="/empresa/solicitar-verificacion" class="nav-link"
+               th:style="${verificacion != null and verificacion.estado.name() == 'RECHAZADA'} ? 'color: #fed7d7; font-weight: bold;' : ''">
+                <span th:if="${verificacion != null and verificacion.estado.name() == 'RECHAZADA'}">🔄</span>
+                Solicitar Verificación
+            </a>
+        </li>
+    </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <nav class="top-navbar">
+        <div></div>
+        <div>
+            <a th:href="@{/}" class="btn btn-outline">Ir al Sitio</a>
+            <a th:href="@{/logout}" class="btn">Cerrar Sesión</a>
+        </div>
+    </nav>
+
+    <div class="content">
+        <!-- ALERTAS DE VERIFICACIÓN MEJORADAS -->
+        <div th:if="${verificacion == null}" class="alert alert-warning">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong>⚠️ Empresa No Verificada</strong>
+                    <p style="margin: 0.5rem 0 0 0;">Solicita la verificación para aumentar tu credibilidad ante los estudiantes.</p>
+                </div>
+                <a href="/empresa/solicitar-verificacion" class="btn btn-warning">
+                    ✅ Solicitar Verificación
+                </a>
+            </div>
+        </div>
+
+        <div th:if="${verificacion != null and verificacion.estado.name() == 'PENDIENTE'}" class="alert alert-info">
+            <strong>⏳ Solicitud en Proceso</strong>
+            <p style="margin: 0.5rem 0 0 0;">Tu solicitud de verificación está pendiente de revisión.</p>
+        </div>
+
+        <div th:if="${verificacion != null and verificacion.estado.name() == 'EN_REVISION'}" class="alert alert-info">
+            <strong>🔍 En Revisión</strong>
+            <p style="margin: 0.5rem 0 0 0;">Nuestro equipo está revisando tu solicitud de verificación.</p>
+        </div>
+
+        <!-- ALERTA DE RECHAZO MEJORADA -->
+        <div th:if="${verificacion != null and verificacion.estado.name() == 'RECHAZADA'}" class="alert alert-danger">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div style="flex: 1;">
+                    <strong>❌ Verificación Rechazada</strong>
+                    <div th:if="${verificacion.comentariosVerificador}" style="margin: 0.5rem 0;">
+                        <strong>Motivo:</strong>
+                        <span th:text="${verificacion.comentariosVerificador}"></span>
+                    </div>
+                    <p style="margin: 0.5rem 0 0 0;">
+                        Puedes corregir la información y enviar una nueva solicitud.
+                    </p>
+                </div>
+                <div style="margin-left: 1rem;">
+                    <a th:href="@{/empresa/solicitar-verificacion}" class="btn btn-warning">
+                        🔄 Nueva Solicitud
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${verificacion != null and verificacion.estado.name() == 'VERIFICADA'}" class="alert alert-success">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong>✅ Empresa Verificada</strong>
+                    <p style="margin: 0.5rem 0 0 0;">
+                        Tu empresa ha sido verificada exitosamente.
+                        <span th:if="${verificacion.fechaVerificacion}">
+                            Fecha: <span th:text="${#temporals.format(verificacion.fechaVerificacion, 'dd/MM/yyyy')}"></span>
+                        </span>
+                    </p>
+                </div>
+                <span style="font-size: 1.5rem;">🎉</span>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div class="welcome-card">
+            <h1>Panel de Control Empresarial</h1>
+            <p>Gestiona tus ofertas de pasantías y talento estudiantil</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" th:text="${totalPasantias}">0</div>
+                <div class="stat-label">Total Pasantías</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" th:text="${pasantiasAbiertas}">0</div>
+                <div class="stat-label">Pasantías Abiertas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" th:text="${totalAplicaciones}">0</div>
+                <div class="stat-label">Aplicaciones Recibidas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number"
+                     th:text="${verificacion != null and verificacion.estado.name() == 'VERIFICADA'} ? '✓' :
+                             (${verificacion != null and verificacion.estado.name() == 'RECHAZADA'} ? '❌' : '⚠️')">⚠️</div>
+                <div class="stat-label">Estado Verificación</div>
+            </div>
+        </div>
+
+        <!-- Acciones Rápidas -->
+        <div class="section">
+            <h2>🚀 Acciones Rápidas</h2>
+            <div>
+                <a href="/empresa/publicar-pasantia" class="btn btn-success">+ Publicar Nueva Pasantía</a>
+                <a href="/empresa/mis-pasantias" class="btn btn-info">Ver Mis Pasantías</a>
+                <a href="/empresa/mensajes" class="btn btn-outline">Ver Mensajes</a>
+                <!-- MOSTRAR SOLICITAR VERIFICACIÓN SI NO HAY O ESTÁ RECHAZADA -->
+                <a th:if="${verificacion == null or verificacion.estado.name() == 'RECHAZADA'}"
+                   href="/empresa/solicitar-verificacion"
+                   class="btn btn-warning"
+                   th:text="${verificacion != null and verificacion.estado.name() == 'RECHAZADA'} ? '🔄 Nueva Solicitud' : '✅ Solicitar Verificación'">
+                </a>
+            </div>
+        </div>
+
+        <!-- Pasantías Recientes -->
+        <div class="section">
+            <h2>📋 Pasantías Recientes</h2>
+
+            <div th:if="${pasantiasRecientes != null and pasantiasRecientes.size() > 0}">
+                <div th:each="pasantia : ${pasantiasRecientes}" class="pasantia-card">
+                    <div class="pasantia-header">
+                        <div>
+                            <div class="pasantia-title" th:text="${pasantia.titulo}"></div>
+                            <div class="pasantia-meta">
+                                <div class="meta-item">
+                                    <i>📍</i>
+                                    <span th:text="${pasantia.ubicacion}"></span>
+                                </div>
+                                <div class="meta-item">
+                                    <i>💼</i>
+                                    <span th:text="${pasantia.modalidad}"></span>
+                                </div>
+                                <div class="meta-item">
+                                    <i>⏱️</i>
+                                    <span th:text="${pasantia.duracion}"></span>
+                                </div>
+                                <div class="meta-item">
+                                    <i>👥</i>
+                                    <span th:text="${pasantia.vacantes} + ' vacantes'"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <span th:class="'badge ' +
+                            (${pasantia.estado == 'ABIERTA'} ? 'badge-success' :
+                            (${pasantia.estado == 'CERRADA'} ? 'badge-danger' : 'badge-warning'))"
+                              th:text="${pasantia.estado}"></span>
+                    </div>
+
+                    <p style="color: #718096; margin-bottom: 1rem;"
+                       th:text="${pasantia.descripcion.length() > 150} ?
+                                   ${pasantia.descripcion.substring(0, 150) + '...'} :
+                                   ${pasantia.descripcion}"></p>
+
+                    <div>
+                        <a th:href="@{/empresa/aplicaciones/{id}(id=${pasantia.id})}"
+                           class="btn btn-outline">Ver Aplicaciones</a>
+                        <a th:href="@{/empresa/editar-pasantia/{id}(id=${pasantia.id})}"
+                           class="btn btn-info">Editar</a>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${pasantiasRecientes == null or pasantiasRecientes.size() == 0}"
+                 style="text-align: center; padding: 3rem;">
+                <p style="color: #718096; margin-bottom: 1.5rem;">No has publicado ninguna pasantía aún.</p>
+                <a href="/empresa/publicar-pasantia" class="btn btn-success">Publicar tu Primera Pasantía</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
